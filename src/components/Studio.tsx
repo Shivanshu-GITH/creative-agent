@@ -223,7 +223,11 @@ export function Studio({ demo = false }: { demo?: boolean }) {
             draft={draft}
             setDraft={setDraft}
           />
-          <p className="mt-2 text-center text-[11px] text-zinc-500">Each generation uses fal credit. Videos take a minute or more.</p>
+          <p className="mt-2 text-center text-[11px] text-zinc-500">
+            {demo
+              ? "Demo results are samples. Nothing is generated or charged."
+              : "Each generation uses fal credit. Videos take a minute or more."}
+          </p>
         </div>
       </main>
     </div>
