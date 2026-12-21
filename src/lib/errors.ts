@@ -55,7 +55,7 @@ export function toUserFacingError(error: unknown): UserFacingError {
       return {
         title: "Generation isn't available right now",
         detail:
-          "The fal account behind this demo was refused. Its free daily generations may be used up, or its key may lack the AGENT permission.",
+          "fal refused the account behind this app. It may be out of credit, or its key may lack the AGENT permission.",
         retryable: false,
         code: `http_${e.status}`,
       };
@@ -63,7 +63,7 @@ export function toUserFacingError(error: unknown): UserFacingError {
       return {
         title: "Out of generation credit",
         detail:
-          "The fal account behind this demo has used its credit for today. Please try again tomorrow.",
+          "The fal account behind this app has run out of credit. Please try again later.",
         retryable: false,
         code: "http_402",
       };

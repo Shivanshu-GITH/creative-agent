@@ -79,7 +79,8 @@ describe("toUserFacingError", () => {
   it("explains a used-up account without technical words", () => {
     const e = toUserFacingError({ status: 403 });
     expect(e.retryable).toBe(false);
-    expect(e.detail).toMatch(/free daily generations/);
+    expect(e.detail).toMatch(/out of credit/);
+    expect(e.detail).not.toMatch(/free daily/);
   });
   it("treats server errors as retryable", () => {
     expect(toUserFacingError({ status: 503 }).retryable).toBe(true);
