@@ -4,6 +4,8 @@ A chat app where you describe an image or video and an AI agent makes it. The ag
 
 Built for the GoStudio.ai Product Engineering Intern assignment.
 
+**Live demo:** https://creative-agent-three.vercel.app. Open it in any browser; there is no login. Try one of the four example prompts, or type `not sure` to see the agent ask questions, or ask for a video to see the approval step.
+
 > **About the live demo.** The fal account behind this project has no credit, and fal locks API access at a zero balance (`User is locked. Reason: Exhausted balance`), so the live link runs in **demo mode**: a simulated agent with the same interface as the fal SDK, clearly labelled in the app. To run it against real fal, set `FAL_KEY` and leave `DEMO_MODE` unset (see below).
 
 ## Version 1: what's in it
