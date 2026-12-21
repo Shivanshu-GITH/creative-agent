@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { demoFetch } from "@/lib/demo-api";
 import { titleFromText } from "@/lib/history";
 import { errorFrom, isStopped, NETWORK_ERROR, readEvents } from "@/lib/sse-client";
 import { conversationStore, loadCurrent, saveCurrent, upsertConversation } from "@/lib/storage";
@@ -18,8 +19,12 @@ export type Cost = { generations: number; usd: number; unpriced: number };
 const MAX_RECONNECTS = 5;
 const newId = () => crypto.randomUUID();
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const realFetch = (url: string, init?: RequestInit) => fetch(url, init);
 
-export function useStudio() {
+export function useStudio(demo = false) {
+  // In demo mode the simulated agent answers the same /api calls in the browser.
+  const call = demo ? demoFetch : realFetch;
+
   const conversations = useSyncExternalStore(
     conversationStore.subscribe,
     conversationStore.get,
@@ -43,12 +48,12 @@ export function useStudio() {
 
   const refreshCost = useCallback(async (id: string) => {
     try {
-      const res = await fetch(`/api/conversations/${id}/cost`);
+      const res = await call(`/api/conversations/${id}/cost`);
       if (res.ok && conversationRef.current === id) setCost(await res.json());
     } catch {
       // The spend chip is informational; ignore failures.
     }
-  }, []);
+  }, [call]);
 
   const remember = useCallback((id: string, title?: string) => {
     conversationStore.set(upsertConversation(conversationStore.get(), id, title));
@@ -104,7 +109,7 @@ export function useStudio() {
           await wait(Math.min(1000 * 2 ** (attempt - 1), 8000));
         }
         try {
-          const res = await fetch(`/api/agent/responses/${responseId}/stream`, {
+          const res = await call(`/api/agent/responses/${responseId}/stream`, {
             signal: controller.signal,
           });
           if (!res.ok) {
@@ -134,7 +139,7 @@ export function useStudio() {
       }
       finish(turnId);
     },
-    [consume, finish, updateAgent],
+    [call, consume, finish, updateAgent],
   );
 
   /** Starts a task. On a lost connection, retries with the same key. */
@@ -144,7 +149,7 @@ export function useStudio() {
       observer.current = controller;
       let res: Response;
       try {
-        res = await fetch("/api/agent/respond", {
+        res = await call("/api/agent/respond", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
@@ -183,7 +188,7 @@ export function useStudio() {
       if (responseId) await reconnect(turnId, responseId);
       else finish(turnId);
     },
-    [consume, finish, reconnect, updateAgent],
+    [call, consume, finish, reconnect, updateAgent],
   );
 
   const send = useCallback(
@@ -230,7 +235,7 @@ export function useStudio() {
       if (!turn.responseId) return;
       updateAgent(turn.id, (t) => ({ ...t, live: true, error: undefined, answers: { ...t.answers, [inputRequestId]: summary } }));
       try {
-        const res = await fetch(`/api/agent/responses/${turn.responseId}/answer`, {
+        const res = await call(`/api/agent/responses/${turn.responseId}/answer`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ inputRequestId, answer: value, idempotencyKey: key }),
@@ -255,7 +260,7 @@ export function useStudio() {
         });
       }
     },
-    [reconnect, updateAgent],
+    [call, reconnect, updateAgent],
   );
 
   const cancel = useCallback(async () => {
@@ -267,7 +272,7 @@ export function useStudio() {
       return;
     }
     try {
-      const res = await fetch(`/api/agent/responses/${live.responseId}/cancel`, { method: "POST" });
+      const res = await call(`/api/agent/responses/${live.responseId}/cancel`, { method: "POST" });
       if (res.ok) {
         const { snapshot } = await res.json();
         updateAgent(live.id, (t) => applySnapshot(t, snapshot));
@@ -276,7 +281,7 @@ export function useStudio() {
       updateAgent(live.id, (t) => ({ ...t, live: false, status: t.status === "completed" ? t.status : "cancelled" }));
       if (conversationRef.current) void refreshCost(conversationRef.current);
     }
-  }, [refreshCost, turns, updateAgent]);
+  }, [call, refreshCost, turns, updateAgent]);
 
   const open = useCallback(
     async (id: string) => {
@@ -289,7 +294,7 @@ export function useStudio() {
       setLoadError(null);
       setLoading(true);
       try {
-        const res = await fetch(`/api/conversations/${id}`);
+        const res = await call(`/api/conversations/${id}`);
         if (!res.ok) {
           setLoadError(await errorFrom(res));
           return;
@@ -321,7 +326,7 @@ export function useStudio() {
         setLoading(false);
       }
     },
-    [reconnect, refreshCost, updateAgent],
+    [call, reconnect, refreshCost, updateAgent],
   );
 
   const newChat = useCallback(() => {
@@ -339,12 +344,12 @@ export function useStudio() {
       conversationStore.set(conversationStore.get().filter((c) => c.id !== id));
       if (conversationRef.current === id) newChat();
       try {
-        await fetch(`/api/conversations/${id}`, { method: "DELETE" });
+        await call(`/api/conversations/${id}`, { method: "DELETE" });
       } catch {
         // Removed from this browser either way.
       }
     },
-    [newChat],
+    [call, newChat],
   );
 
   // On first load: reopen the chat that was open last time. The saved ID

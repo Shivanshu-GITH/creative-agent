@@ -70,7 +70,7 @@ You need Node.js 22 or newer and a fal account.
 
 ## Demo mode
 
-`DEMO_MODE=1` swaps the fal agent for `src/lib/demo-agent.ts`, a scripted agent that implements the same SDK methods this app calls (`stream`, `responses.stream/answer/cancel`, `conversations.*`). The UI and API routes don't know which one they're talking to. A banner says it's a demo, and results are sample media, not AI output.
+`DEMO_MODE=1` swaps the fal agent for `src/lib/demo-agent.ts`, a scripted agent that implements the same SDK methods this app calls (`stream`, `responses.stream/answer/cancel`, `conversations.*`). It runs in the browser: `src/lib/demo-api.ts` answers the same `/api` calls with the same JSON and SSE responses, so the rest of the app doesn't know which one it's talking to. A banner says it's a demo, and results are sample media, not AI output.
 
 What it does, so every flow can be tried:
 
@@ -82,7 +82,7 @@ What it does, so every flow can be tried:
 | A message with an attachment or **Edit this** | Returns an "edited" sample |
 | Anything containing `[fail]` | Fails mid-generation, to show the error card and Try again |
 
-Its state lives in server memory, so it's meant for local use or a single server instance.
+Demo chats are saved in the browser's localStorage, so they survive a reload and the demo works on any host, including serverless. Uploaded files stay in the browser tab and are never sent anywhere. The fal key is not needed and not used.
 
 ## How it works
 
@@ -115,6 +115,7 @@ src/
   hooks/useStudio.ts               all chat state: send, stream, reconnect, answer, stop, history
   lib/                             request checks, limits, error messages, history rebuild, SSE
   lib/demo-agent.ts                simulated agent for demo mode
+  lib/demo-api.ts                  answers the app's /api calls in the browser in demo mode
 scripts/record.mts                 saves a real task's snapshots, for building UI without spending credits
 ```
 

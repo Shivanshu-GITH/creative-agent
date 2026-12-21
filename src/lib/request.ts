@@ -13,8 +13,8 @@ function isHttpsUrl(value: unknown): value is string {
   if (typeof value !== "string") return false;
   try {
     const url = new URL(value);
-    // Demo uploads are served by this app, which is plain http on localhost.
-    if (process.env.DEMO_MODE === "1" && url.protocol === "http:" && url.hostname === "localhost") return true;
+    // In demo mode this check runs in the browser, where uploads are blob: URLs.
+    if (typeof window !== "undefined" && url.protocol === "blob:") return true;
     return url.protocol === "https:";
   } catch {
     return false;

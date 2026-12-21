@@ -1,5 +1,4 @@
-import { demoUpload } from "@/lib/demo-agent";
-import { fal, isDemo } from "@/lib/fal-server";
+import { fal } from "@/lib/fal-server";
 import { checkUpload, visitorId } from "@/lib/limits";
 import { InvalidRequestError } from "@/lib/request";
 import { jsonError } from "@/lib/sse";
@@ -25,7 +24,7 @@ export async function POST(request: Request) {
         "That file is over 4 MB. For a bigger video, upload it somewhere public and paste the link instead.",
       );
     }
-    const url = isDemo() ? await demoUpload(file, new URL(request.url).origin) : await fal().storage.upload(file);
+    const url = await fal().storage.upload(file);
     return Response.json({ url, name: file.name, mimeType: file.type });
   } catch (error) {
     return jsonError(error);

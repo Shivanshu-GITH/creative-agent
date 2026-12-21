@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { demoFetch } from "@/lib/demo-api";
 import { errorFrom } from "@/lib/sse-client";
 import type { Attachment } from "@/lib/types";
 
 type Props = {
+  demo: boolean;
   busy: boolean;
   attachments: Attachment[];
   setAttachments: (update: (all: Attachment[]) => Attachment[]) => void;
@@ -47,7 +49,7 @@ function Chip({ attachment, onRemove }: { attachment: Attachment; onRemove: () =
   );
 }
 
-export function Composer({ busy, attachments, setAttachments, onSend, onStop, draft, setDraft }: Props) {
+export function Composer({ demo, busy, attachments, setAttachments, onSend, onStop, draft, setDraft }: Props) {
   const [uploading, setUploading] = useState(0);
   const [linkOpen, setLinkOpen] = useState(false);
   const [link, setLink] = useState("");
@@ -74,7 +76,8 @@ export function Composer({ busy, attachments, setAttachments, onSend, onStop, dr
       try {
         const form = new FormData();
         form.append("file", file);
-        const res = await fetch("/api/upload", { method: "POST", body: form });
+        const init = { method: "POST", body: form };
+        const res = demo ? await demoFetch("/api/upload", init) : await fetch("/api/upload", init);
         if (!res.ok) {
           setNotice((await errorFrom(res)).detail);
           continue;

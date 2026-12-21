@@ -40,7 +40,7 @@ function UserBubble({ text, attachments }: { text: string; attachments: Attachme
 }
 
 export function Studio({ demo = false }: { demo?: boolean }) {
-  const studio = useStudio();
+  const studio = useStudio(demo);
   const [draft, setDraft] = useState("");
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -214,6 +214,7 @@ export function Studio({ demo = false }: { demo?: boolean }) {
 
         <div className="mx-auto w-full max-w-3xl px-4 pb-4">
           <Composer
+            demo={demo}
             busy={studio.busy}
             attachments={attachments}
             setAttachments={(update) => setAttachments(update)}
